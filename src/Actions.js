@@ -4,6 +4,7 @@ const Actions={
     DISCONNECTED:'disconnected',
     CODE_CHANGE:'code-change',
     SYNC_CODE:'sync-code',
-    LEAVE:'leave'
+    LEAVE:'leave',
+    CODE_UPDATE:'code-update'
 }
 export default Actions;

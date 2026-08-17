@@ -1,38 +1,92 @@
-import express from 'express';
-import http from 'http'
-import { Server } from 'socket.io';
-import Actions from './Actions.js';
-const app=express();
-const server=http.createServer(app);
-const io=new Server(server);
-const userSocketMap={};
-function getallconnectedClients(roomId){
-    return Array.from(io.sockets.adapter.rooms.get(roomId) || []).map((socketid)=>{
-       return {
-        socketid,
-        username:userSocketMap[socketid]
-       }
-    })
+import express from "express";
+import http from "http";
+import { Server } from "socket.io";
+import Actions from "./Actions.js";
+
+const app = express();
+
+const server = http.createServer(app);
+
+const io = new Server(server, {
+  cors: {
+    origin: "http://localhost:3000",
+    methods: ["GET", "POST"],
+  },
+});
+
+const userSocketMap = {};
+
+function getAllConnectedClients(roomId) {
+  return Array.from(
+    io.sockets.adapter.rooms.get(roomId) || []
+  ).map((socketId) => ({
+    socketId,
+    username: userSocketMap[socketId],
+  }));
 }
-io.on('connection',(socket)=>{
-socket.on(Actions.JOIN,({roomId,username})=>{
-    userSocketMap[socket.id]=username;
+
+io.on("connection", (socket) => {
+  console.log("Socket connected:", socket.id);
+
+  socket.on(Actions.JOIN, ({ roomId, username }) => {
+    if (!roomId || !username) {
+      console.log("Invalid JOIN data:", { roomId, username });
+      return;
+    }
+
+    userSocketMap[socket.id] = username;
 
     socket.join(roomId);
-    const clients=getallconnectedClients(roomId);
-    clients.forEach(({socketid})=>{
-        io.to(socketid).emit(Actions.JOINED,{
-            clients,
-            username,
-            socketId:socket.id
-        })
-    });
-    console.log(clients);
-});
-console.log(socket.id);
 
+    const clients = getAllConnectedClients(roomId);
+
+    clients.forEach(({ socketId }) => {
+      io.to(socketId).emit(Actions.JOINED, {
+        clients,
+        username,
+        socketId: socket.id,
+      });
+    });
+
+    console.log("User joined:", username);
+    console.log("Room:", roomId);
+    console.log("Clients:", clients);
+  });
+
+  socket.on(Actions.CODE_CHANGE, ({ roomId, code }) => {
+    console.log("CODE_CHANGE");
+    console.log("Socket:", socket.id);
+    console.log("Room:", roomId);
+    console.log("Code:", code);
+
+    socket.to(roomId).emit(Actions.CODE_UPDATE, {
+      code,
+    });
+  });
+
+  socket.on("disconnecting", () => {
+    const rooms = [...socket.rooms];
+
+    rooms.forEach((roomId) => {
+      if (roomId !== socket.id) {
+        socket.in(roomId).emit(Actions.DISCONNECTED, {
+          socketId: socket.id,
+          username: userSocketMap[socket.id],
+        });
+      }
+    });
+
+    delete userSocketMap[socket.id];
+  });
+
+  socket.on("disconnect", (reason) => {
+    console.log("Socket disconnected:", socket.id);
+    console.log("Reason:", reason);
+  });
 });
-const port=process.env.port || 5000;
-server.listen(port,()=>{
-    console.log(`Server is running on ${port}`);
+
+const port = process.env.PORT || 5000;
+
+server.listen(port, () => {
+  console.log(`Server is running on port ${port}`);
 });

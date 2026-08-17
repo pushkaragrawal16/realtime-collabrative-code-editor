@@ -1,22 +1,30 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import Client from "../components/Client.js";
 import Editor from "../components/Editor.js";
 import { initsocket } from "../socket.js";
 import Actions from "../Actions.js";
-import { useLocation, useNavigate, Navigate } from "react-router-dom";
+import {
+  useLocation,
+  useNavigate,
+  Navigate,
+  useParams
+} from "react-router-dom";
 import toast from "react-hot-toast";
 
-const EditorPage = ({ roomID }) => {
-  const [clients, setClients] = useState([]);
-  const socketRef = useRef(null);
+const EditorPage = () => {
+
+  const [Clients, setClients] = useState([]);
+  const [socket, setSocket] = useState(null);
 
   const location = useLocation();
+  const { roomId} = useParams();
   const reactNavigator = useNavigate();
 
   useEffect(() => {
+
     const socket = initsocket();
 
-    socketRef.current = socket;
+    setSocket(socket);
 
     const handleError = (err) => {
       console.log("socket error", err);
@@ -24,30 +32,50 @@ const EditorPage = ({ roomID }) => {
       reactNavigator("/");
     };
 
+    const handleJoined = ({ clients, username }) => {
+
+      if (username !== location.state?.username) {
+        toast.success(`${username} joined Successfully`);
+      }
+
+      setClients(clients);
+    };
+
+    const handleDisconnected = ({ socketId, username }) => {
+
+      toast.success(`${username} is disconnected`);
+
+      setClients((prev) => {
+        return prev.filter(
+          (client) => client.socketId !== socketId
+        );
+      });
+    };
+
     socket.on("connect_error", handleError);
     socket.on("connect_failed", handleError);
 
+    socket.on(Actions.JOINED, handleJoined);
+    socket.on(Actions.DISCONNECTED, handleDisconnected);
+
     socket.emit(Actions.JOIN, {
-      roomId: roomID,
+      roomId: roomId,
       username: location.state?.username,
     });
 
-    socket.on(
-      Actions.JOINED,
-      ({ clients, username, socketId }) => {
-        if (username !== location.state?.username) {
-          toast.success(`${username} joined Successfully`);
-        }
-
-        setClients(clients);
-      }
-    );
-
     return () => {
+
+      socket.off("connect_error", handleError);
+      socket.off("connect_failed", handleError);
+      socket.off(Actions.JOINED, handleJoined);
+      socket.off(Actions.DISCONNECTED, handleDisconnected);
+
       socket.disconnect();
-      socketRef.current = null;
+
+      setSocket(null);
     };
-  }, []);
+
+  }, [roomId, location.state, reactNavigator]);
 
   if (!location.state) {
     return <Navigate to="/" />;
@@ -58,21 +86,23 @@ const EditorPage = ({ roomID }) => {
 
       <div className="editor-left-block">
 
-        <div className="logo">
-        </div>
+        <div className="logo"></div>
 
         <h3>Connected</h3>
 
         <div className="clientlist">
-          {clients.map((client) => (
+
+          {Clients.map((client) => (
             <Client
-              key={client.socketid}
+              key={client.socketId}
               username={client.username}
             />
           ))}
+
         </div>
 
         <div className="editor-buttons">
+
           <button className="copy-btn">
             Copy Room ID
           </button>
@@ -80,12 +110,20 @@ const EditorPage = ({ roomID }) => {
           <button className="leave-btn">
             Leave Room
           </button>
+
         </div>
 
       </div>
 
       <div className="editor-right-block">
-        <Editor />
+
+        {socket && (
+          <Editor
+            socket={socket}
+            roomId={roomId}
+          />
+        )}
+
       </div>
 
     </div>
