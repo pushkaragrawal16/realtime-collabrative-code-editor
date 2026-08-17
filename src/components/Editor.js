@@ -9,7 +9,7 @@ import Actions from "../Actions.js";
 
 const remoteUpdate = Annotation.define();
 
-const Editor = ({ socket, roomId }) => {
+const Editor = ({ socket, roomId,OnCodeChange }) => {
   const myBox = useRef(null);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ const Editor = ({ socket, roomId }) => {
           }
 
           const code = update.state.doc.toString();
-
+            OnCodeChange(code);
           console.log("Sending code:", code);
 
           socket.emit(Actions.CODE_CHANGE, {

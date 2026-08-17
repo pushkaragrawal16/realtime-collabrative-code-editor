@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Client from "../components/Client.js";
 import Editor from "../components/Editor.js";
 import { initsocket } from "../socket.js";
@@ -15,7 +15,7 @@ const EditorPage = () => {
 
   const [Clients, setClients] = useState([]);
   const [socket, setSocket] = useState(null);
-
+    const coderef=useRef(null);
   const location = useLocation();
   const { roomId} = useParams();
   const reactNavigator = useNavigate();
@@ -32,12 +32,16 @@ const EditorPage = () => {
       reactNavigator("/");
     };
 
-    const handleJoined = ({ clients, username }) => {
+    const handleJoined = ({ clients, username,socketId }) => {
 
       if (username !== location.state?.username) {
         toast.success(`${username} joined Successfully`);
-      }
-
+      
+      socket.emit(Actions.SYNC_CODE,{
+        code:coderef.current,
+        socketId
+      })
+    }
       setClients(clients);
     };
 
@@ -121,6 +125,9 @@ const EditorPage = () => {
           <Editor
             socket={socket}
             roomId={roomId}
+            OnCodeChange={(code)=>{
+              coderef.current=code
+            }}
           />
         )}
 

@@ -83,6 +83,9 @@ io.on("connection", (socket) => {
     console.log("Socket disconnected:", socket.id);
     console.log("Reason:", reason);
   });
+  socket.on(Actions.SYNC_CODE,({socketId,code})=>{
+    io.to(socketId).emit(Actions.CODE_UPDATE,{code});
+  })
 });
 
 const port = process.env.PORT || 5000;
