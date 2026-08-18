@@ -36,12 +36,13 @@ const EditorPage = () => {
 
       if (username !== location.state?.username) {
         toast.success(`${username} joined Successfully`);
-      
-      socket.emit(Actions.SYNC_CODE,{
+         socket.emit(Actions.SYNC_CODE,{
         code:coderef.current,
         socketId
       })
-    }
+      
+      }
+     
       setClients(clients);
     };
 
@@ -79,10 +80,22 @@ const EditorPage = () => {
       setSocket(null);
     };
 
-  }, [roomId, location.state, reactNavigator]);
+  }, []);
 
   if (!location.state) {
     return <Navigate to="/" />;
+  }
+ async  function copyroomid(){
+  try{
+await navigator.clipboard.writeText(roomId);
+toast.success('Copied RoomId');
+  }catch(err){
+    toast.error('Failed to Copy');
+  }
+
+}
+async function leaveroom(){
+  reactNavigator('/');
   }
 
   return (
@@ -107,11 +120,11 @@ const EditorPage = () => {
 
         <div className="editor-buttons">
 
-          <button className="copy-btn">
+          <button className="copy-btn" onClick={copyroomid}>
             Copy Room ID
           </button>
 
-          <button className="leave-btn">
+          <button className="leave-btn" onClick={leaveroom}>
             Leave Room
           </button>
 
