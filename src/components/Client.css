@@ -2,11 +2,17 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 0;
+  padding: 8px 6px;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.client:hover {
+  background-color: #f1f5f9;
 }
 
 .client-name {
-  color: white;
+  color: #1f2937;
   font-family: Arial, sans-serif;
   font-size: 16px;
   font-style: normal;
