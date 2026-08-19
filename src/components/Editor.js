@@ -3,13 +3,12 @@ import { basicSetup } from "codemirror";
 import { EditorState, Annotation } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { defaultKeymap } from "@codemirror/commands";
-import { dracula } from "@uiw/codemirror-theme-dracula";
 import { javascript } from "@codemirror/lang-javascript";
 import Actions from "../Actions.js";
 
 const remoteUpdate = Annotation.define();
 
-const Editor = ({ socket, roomId,OnCodeChange }) => {
+const Editor = ({ socket, roomId, OnCodeChange }) => {
   const myBox = useRef(null);
 
   useEffect(() => {
@@ -25,25 +24,57 @@ const Editor = ({ socket, roomId,OnCodeChange }) => {
 
         keymap.of(defaultKeymap),
 
-        dracula,
-
         javascript({
           jsx: true,
         }),
 
+        // Custom light theme
         EditorView.theme({
           "&": {
-            minHeight: "calc(100vh - 20px)",
-            fontSize: "20px",
-            lineHeight: "1.6",
+            height: "100vh",
+            fontSize: "16px",
+            backgroundColor: "#ffffff",
+            color: "#1f2937",
           },
 
           ".cm-content": {
             paddingTop: "20px",
+            paddingLeft: "10px",
+            paddingBottom: "40px",
+            caretColor: "#2563eb",
+          },
+
+          ".cm-line": {
+            paddingLeft: "5px",
+          },
+
+          ".cm-gutters": {
+            backgroundColor: "#f8fafc",
+            color: "#94a3b8",
+            border: "none",
+            borderRight: "1px solid #e5e7eb",
+          },
+
+          ".cm-activeLine": {
+            backgroundColor: "#f8fafc",
+          },
+
+          ".cm-activeLineGutter": {
+            backgroundColor: "#eef2ff",
+            color: "#2563eb",
+          },
+
+          ".cm-selectionBackground": {
+            backgroundColor: "#dbeafe !important",
           },
 
           ".cm-scroller": {
             overflow: "auto",
+          },
+
+          ".cm-cursor": {
+            borderLeftColor: "#2563eb",
+            borderLeftWidth: "2px",
           },
         }),
 
@@ -61,7 +92,9 @@ const Editor = ({ socket, roomId,OnCodeChange }) => {
           }
 
           const code = update.state.doc.toString();
-            OnCodeChange(code);
+
+          OnCodeChange(code);
+
           console.log("Sending code:", code);
 
           socket.emit(Actions.CODE_CHANGE, {
@@ -96,12 +129,16 @@ const Editor = ({ socket, roomId,OnCodeChange }) => {
       socket.off(Actions.CODE_UPDATE, handleCodeUpdate);
       myEditor.destroy();
     };
-  }, [socket, roomId]);
+  }, [socket, roomId, OnCodeChange]);
 
   return (
     <div
       id="content-area"
       ref={myBox}
+      style={{
+        width: "100%",
+        height: "100vh",
+      }}
     />
   );
 };

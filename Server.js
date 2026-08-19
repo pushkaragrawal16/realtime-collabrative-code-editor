@@ -2,11 +2,17 @@ import express from "express";
 import http from "http";
 import { Server } from "socket.io";
 import Actions from "./Actions.js";
-
+import path from "path";
+import { fileURLToPath } from "url";
 const app = express();
+const filename=fileURLToPath(import.meta.url);
+const __dirname=path.dirname(filename);
 
 const server = http.createServer(app);
-
+app.use(express.static('build'));
+app.use((req,res,next)=>{
+  res.sendFile(path.join(__dirname,'build','index.html'));
+})
 const io = new Server(server, {
   cors: {
     origin: "http://localhost:3000",
