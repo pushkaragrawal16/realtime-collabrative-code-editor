@@ -8,17 +8,21 @@ const app = express();
 const filename=fileURLToPath(import.meta.url);
 const __dirname=path.dirname(filename);
 
+const buildPath = path.join(__dirname, "build");
 const server = http.createServer(app);
 app.use(express.static('build'));
 app.use((req,res,next)=>{
-  res.sendFile(path.join(__dirname,'build','index.html'));
+  res.sendFile(path.join(buildPath,'index.html'));
 })
-const io = new Server(server, {
-  cors: {
-    origin: "http://localhost:3000",
-    methods: ["GET", "POST"],
-  },
-});
+const io = new Server(server
+//   , 
+//   {
+//   cors: {
+//     origin: "http://localhost:3000",
+//     methods: ["GET", "POST"],
+//   },
+// }
+);
 
 const userSocketMap = {};
 

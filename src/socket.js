@@ -2,11 +2,11 @@ import {io} from 'socket.io-client';
 export const initsocket=()=>{
     
     const options={
-        'force new connection':true,
-        'reconnectionAttempt':Infinity,
+        forceNew: true,
+        'reconnectionAttempts':Infinity,
         'timeout':10000,
     
     };
-    const socket=io(process.env.REACT_APP_BACKEND_URL,options);
+    const socket=io(window.location.origin,options);
     return socket;
 }

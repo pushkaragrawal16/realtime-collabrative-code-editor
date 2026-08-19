@@ -25,7 +25,7 @@
   },
   "scripts": {
     "start:front": "react-scripts start",
-    "start":"npm build && npm server:prod",
+    "start":"npm run server:prod",
 
     "build": "react-scripts build",
     "server:prod":"node Server.js",
